@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ff6b00">
+  <meta name="description" content="Registra tus entrenamientos de baloncesto y gimnasio, controla tu progreso y consulta tu historial.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BasketPro">
+  <title>BasketPro Trainer</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#entrenar" aria-label="BasketPro Trainer, inicio">
+      <span class="brand-ball" aria-hidden="true">🏀</span>
+      <span>Basket<span class="brand-accent">Pro</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="kcal-pill" title="Calorías de hoy">🔥 <span id="todayKcal">0</span> kcal</span>
+      <button class="install-button" id="installButton" type="button" hidden>📲 Instalar</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-train" aria-labelledby="trainHeading">
+      <h1 class="sr-only" id="trainHeading">Entrenamiento</h1>
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Tu sesión</p><h2>¿Qué vas a entrenar?</h2></div>
+          <span class="met-badge" id="metBadge"></span>
+        </div>
+        <div class="area-grid" id="areaGrid" aria-label="Áreas de entrenamiento"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Ejercicio</p><h2 id="areaHeading">Tiro de Tres</h2></div>
+          <button class="button button-outline" id="addDrillButton" type="button">＋ Añadir</button>
+        </div>
+        <label class="sr-only" for="drillSelect">Selecciona un ejercicio</label>
+        <select id="drillSelect"></select>
+        <p class="drill-description" id="drillDescription"></p>
+        <div class="gym-fields" id="gymFields" hidden>
+          <label>Series objetivo<input id="gymSets" type="number" min="1" max="20" value="4"></label>
+          <label>Reps por serie<input id="gymReps" type="number" min="1" max="100" value="12"></label>
+          <label>Peso (kg)<input id="gymWeight" type="number" min="0" max="300" step="2.5" value="20"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Registro en vivo</p><h2>Tu progreso</h2></div>
+          <span class="session-kcal">🔥 <span id="sessionKcal">0.0</span> kcal</span>
+        </div>
+        <div class="timer">
+          <div><span class="eyebrow">Tiempo activo</span><strong id="timerDisplay">00:00</strong></div>
+          <div class="timer-actions">
+            <button class="button button-outline" id="timerButton" type="button">▶ Iniciar</button>
+            <button class="button button-outline icon-button" id="resetTimerButton" type="button" aria-label="Reiniciar cronómetro">↺</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat"><strong class="green" id="hitsCount">0</strong><span id="hitsLabel">Aciertos</span></div>
+          <div class="stat"><strong class="red" id="missesCount">0</strong><span id="missesLabel">Errores</span></div>
+          <div class="stat"><strong class="blue" id="accuracy">0%</strong><span>Eficacia</span></div>
+        </div>
+        <div class="action-grid">
+          <button class="action-button hit-button" id="hitButton" type="button">✓ <span id="hitButtonLabel">ACIERTO</span></button>
+          <button class="action-button miss-button" id="missButton" type="button">✕ <span id="missButtonLabel">ERROR</span></button>
+        </div>
+        <div class="footer-actions">
+          <button class="button button-outline" id="undoButton" type="button">↩ Deshacer</button>
+          <button class="button button-outline" id="resetSessionButton" type="button">Reiniciar</button>
+          <button class="button button-primary" id="saveSessionButton" type="button">Guardar sesión</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-history" aria-labelledby="historyHeading" hidden>
+      <section class="card">
+        <div class="section-heading">
+          <div><p class="eyebrow">Todo tu esfuerzo</p><h1 id="historyHeading">Resumen</h1></div>
+          <button class="button button-outline danger-text" id="clearHistoryButton" type="button">Borrar todo</button>
+        </div>
+        <div class="stats-grid summary-grid">
+          <div class="stat"><strong class="green" id="totalHits">0</strong><span>Aciertos</span></div>
+          <div class="stat"><strong class="red" id="totalMisses">0</strong><span>Errores</span></div>
+          <div class="stat"><strong class="orange" id="totalKcal">0</strong><span>kcal totales</span></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">Sesiones guardadas</p><h2>Historial</h2></div></div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-settings" aria-labelledby="settingsHeading" hidden>
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">Personalización</p><h1 id="settingsHeading">Ajustes</h1></div></div>
+        <label class="setting-label" for="bodyWeight">Tu peso corporal (kg)</label>
+        <input id="bodyWeight" type="number" min="30" max="200" value="75">
+        <p class="help-text">Estimamos las calorías según la intensidad del ejercicio, tu peso, el tiempo y las repeticiones registradas. Es una estimación, no una medición médica.</p>
+      </section>
+      <section class="card">
+        <div class="section-heading"><div><p class="eyebrow">PWA</p><h2>Uso sin conexión</h2></div></div>
+        <p class="help-text" id="offlineStatus" role="status">Comprobando disponibilidad offline…</p>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-button active" type="button" data-view="train" aria-current="page"><span>🏀</span>Entrenar</button>
+    <button class="nav-button" type="button" data-view="history"><span>📊</span>Historial</button>
+    <button class="nav-button" type="button" data-view="settings"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <dialog id="drillDialog">
+    <form method="dialog" id="drillForm">
+      <div class="section-heading"><h2>Nuevo ejercicio</h2><button class="dialog-close" value="cancel" aria-label="Cerrar">×</button></div>
+      <label>Nombre<input id="newDrillName" type="text" maxlength="60" required placeholder="Ej. 50 triples desde esquina"></label>
+      <label>Descripción<input id="newDrillDescription" type="text" maxlength="140" placeholder="Objetivo o instrucciones"></label>
+      <div class="dialog-actions">
+        <button class="button button-outline" value="cancel">Cancelar</button>
+        <button class="button button-primary" id="saveDrillButton" value="default">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

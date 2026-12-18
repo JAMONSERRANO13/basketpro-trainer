@@ -1,0 +1,19 @@
+{
+  "name": "BasketPro Trainer - Entrenamiento de Baloncesto",
+  "short_name": "BasketPro",
+  "description": "Controla tus entrenamientos, aciertos, errores y calorías de baloncesto y gimnasio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#ff6b00",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
